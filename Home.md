@@ -6,12 +6,13 @@ This wiki carries the **extensive documentation** for the repository: the add-on
 
 ## Quick links
 
-| I want to... | Go to |
+**Adding or modifying an add-on? Start here → [Development Setup](Development-Setup)** — the single entrypoint covering the whole path: integration pattern, scaffold, features, autoupdate recipe, lint, merge.
+
+| Reference | Go to |
 | --- | --- |
 | Browse the available add-ons | [Add-on Catalog](Add-on-Catalog) |
 | Install the repository | [Installation](Installation) |
 | Fix a problem with an add-on | [Troubleshooting](Troubleshooting) |
-| Add or modify an add-on | [Development Setup](Development-Setup) |
 | Understand the add-on folder layout | [Add-on Structure](Add-on-Structure) |
 | Write `config.yaml` | [Add-on Manifest Reference](Add-on-Manifest-Reference) |
 | Write a Dockerfile | [Dockerfile Pattern](Dockerfile-Pattern) |
@@ -22,4 +23,4 @@ This wiki carries the **extensive documentation** for the repository: the add-on
 
 ## Contributing
 
-Development happens on GitHub via pull requests. Start with [Development Setup](Development-Setup); the in-repo [CONTRIBUTING.md](https://github.com/rezusnet/hassio-addons/blob/master/CONTRIBUTING.md) is a short summary pointing back to the wiki pages.
+Development happens on GitHub via pull requests. The **single entrypoint for development documentation is [Development Setup](Development-Setup)** — everything else is reference material behind it. The in-repo [CONTRIBUTING.md](https://github.com/rezusnet/hassio-addons/blob/master/CONTRIBUTING.md) is a short summary pointing back to the wiki.

@@ -1,4 +1,8 @@
-**[Home](Home)**
+**[🏠 Home](Home)**
+
+**Start here**
+
+- [**Development Setup**](Development-Setup) — add an add-on, single entrypoint
 
 **Using the add-ons**
 
@@ -6,9 +10,8 @@
 - [Installation](Installation)
 - [Troubleshooting](Troubleshooting)
 
-**Development**
+**Development reference**
 
-- [Development Setup](Development-Setup)
 - [Add-on Structure](Add-on-Structure)
 - [Add-on Manifest Reference](Add-on-Manifest-Reference)
 - [Dockerfile Pattern](Dockerfile-Pattern)
@@ -20,5 +23,6 @@
 **External**
 
 - [Repository on GitHub](https://github.com/rezusnet/hassio-addons)
+- [CONTRIBUTING.md](https://github.com/rezusnet/hassio-addons/blob/master/CONTRIBUTING.md)
 - [HA App Developer Docs](https://developers.home-assistant.io/apps/)
 - [LinuxServer.io Images](https://docs.linuxserver.io/images/)

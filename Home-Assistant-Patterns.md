@@ -1,6 +1,6 @@
 # Home Assistant Add-on Patterns
 
-This repository tracks the current Home Assistant add-on development patterns from the [official app developer documentation](https://developers.home-assistant.io/apps/) (Home Assistant now calls add-ons **apps**; the YAML keys, folders and Supervisor internals are unchanged). This page is the checklist every add-on here must satisfy; [Development Setup](Development-Setup) explains how to implement each item in this repo's LSIO-based style.
+The rules an add-on in this repository must satisfy, mapped to the current Home Assistant add-on ("apps") conventions from the [official app developer documentation](https://developers.home-assistant.io/apps/) (Home Assistant now calls add-ons **apps**; the YAML keys, folders and Supervisor internals are unchanged). This page is the checklist every add-on here must satisfy; [Development Setup](Development-Setup) explains how to implement each item in this repo's LSIO-based style. The publishing decisions behind some of these rules are discussed in [publishing and build-time trade-offs](Background-Publishing).
 
 ## Repository level
 

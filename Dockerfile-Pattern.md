@@ -106,14 +106,16 @@ HEALTHCHECK \
     CMD curl -A "HealthCheck: Docker/1.0" -s -f "http://127.0.0.1:${HEALTH_PORT}${HEALTH_URL}" &>/dev/null || exit 1
 ```
 
-Section notes:
+Section contract:
 
-1. **Base image** — always `FROM ${BUILD_FROM}` (via `build.json`); never hardcode a registry path that bypasses `build.json`.
-2. **Modify image** — LSIO S6 tweaks; the `sed` block makes the LSIO service read `data_location`. Mind the sed order: insert the fallback *before* inserting the `LOCATION=` line, otherwise the fallback rewrites itself.
-3. **Install apps** — copy `rootfs/`, then install the shared template modules (see [Startup Scripts and Templates](Startup-Scripts-and-Templates)).
-4. **Entrypoint** — `ha_entrypoint.sh` as the S6 stage-2 hook; `chmod 755` (world-writable 777 is a lint smell).
-5. **Labels** — `io.hass.*` metadata plus OCI labels. `io.hass.type=addon` (the official example repos now use `app`; both are accepted).
-6. **Healthcheck** — `HEALTH_PORT`/`HEALTH_URL` must match the app's real listen address; keep `--interval=30s`.
+| Section | Content | Contract |
+| --- | --- | --- |
+| 1 — Base image | `FROM ${BUILD_FROM}` via `build.json` | No hardcoded registry path that bypasses `build.json` |
+| 2 — Modify image | LSIO S6 tweaks; the `sed` block makes the LSIO service read `data_location` | The fallback insertion precedes the `LOCATION=` insertion, otherwise the fallback rewrites itself |
+| 3 — Install apps | `rootfs/` copy + shared template modules | Module list selected via `ARG MODULES` ([Startup Scripts and Templates](Startup-Scripts-and-Templates)) |
+| 4 — Entrypoint | `ha_entrypoint.sh` as S6 stage-2 hook | `chmod 755` — a world-writable stage-2 hook is a lint smell |
+| 5 — Labels | `io.hass.*` metadata + OCI labels | `io.hass.type=addon` (official examples use `app`; both accepted) |
+| 6 — Healthcheck | `HEALTH_PORT`/`HEALTH_URL` probe | Must match the app's real listen address; `--interval=30s` |
 
 The CI lint gate (hadolint) runs on every Dockerfile; see [Development Setup](Development-Setup).
 

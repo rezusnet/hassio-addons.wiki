@@ -1,4 +1,8 @@
-# Installation
+# How to install the repository
+
+## Prerequisites
+
+- A Home Assistant OS / Supervised installation with the Supervisor (Home Assistant Container has no add-on support).
 
 ## Add the repository (one click)
 

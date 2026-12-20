@@ -1,6 +1,8 @@
-# Development Setup — start here
+# How to add a new add-on (development walkthrough)
 
-This page is the **single entrypoint** for adding an existing application to this repository as a Home Assistant add-on. It is a complete, compact path; the reference pages linked at the end only go deeper. For modifying an existing add-on, jump to steps 6–9.
+**Start here.** This page is the single entrypoint for adding an existing application to this repository as a Home Assistant add-on — the complete, compact path. Reference pages linked at the end only go deeper. Modifying an existing add-on? Jump to steps 6–9.
+
+**Prerequisites:** a fork/clone of the repository, a GitHub account with push access, Docker available locally for testing, and an upstream application to package.
 
 ## 1. Pick the integration pattern
 

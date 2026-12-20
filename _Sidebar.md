@@ -1,17 +1,14 @@
-**[🏠 Home](Home)**
+**[🏠 Home](Home)** — docs map (Diátaxis)
 
-**Start here**
+**How-to guides — tasks**
 
-- [**Development Setup**](Development-Setup) — add an add-on, single entrypoint
+- [How to add a new add-on](Development-Setup) ← start here
+- [How to install the repository](Installation)
+- [How to diagnose add-on problems](Troubleshooting)
 
-**Using the add-ons**
+**Reference — facts**
 
 - [Add-on Catalog](Add-on-Catalog)
-- [Installation](Installation)
-- [Troubleshooting](Troubleshooting)
-
-**Development reference**
-
 - [Add-on Structure](Add-on-Structure)
 - [Add-on Manifest Reference](Add-on-Manifest-Reference)
 - [Dockerfile Pattern](Dockerfile-Pattern)
@@ -19,6 +16,10 @@
 - [Updater Pipeline](Updater-Pipeline)
 - [CI Workflows](CI-Workflows)
 - [Home Assistant Patterns](Home-Assistant-Patterns)
+
+**Explanation — why**
+
+- [Background: publishing and build-time trade-offs](Background-Publishing)
 
 **External**
 

@@ -1,3 +1,5 @@
+# Add-on Catalog
+
 This page lists every add-on in the [rezusnet/hassio-addons](https://github.com/rezusnet/hassio-addons) repository. Version badges that update dynamically live on the [repository README](https://github.com/rezusnet/hassio-addons#add-ons-provided-by-this-repository); this page gives a stable overview. Full per-add-on documentation is in each add-on's `DOCS.md` (shown on the **Documentation** tab inside Home Assistant).
 
 | Add-on | Description | Ingress | Arch |

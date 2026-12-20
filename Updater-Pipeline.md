@@ -1,13 +1,17 @@
 # Updater Pipeline
 
+Facts about the auto-update system — schema, strategies and versioning rules. To run the updater or diagnose an update problem, see [Troubleshooting](Troubleshooting).
+
 The auto-update system is a **universal, config-driven pipeline**. The CI script (`.github/scripts/updater.sh`) contains **zero add-on-specific logic** — every add-on customizes its behavior exclusively through its `updater.json` file. The full pipeline documentation previously lived in `.github/scripts/UPDATER.md` and in CONTRIBUTING.md; both are now consolidated on this page.
 
 ## How it works
 
-1. **Daily at 03:00 UTC** the `addons_updater.yaml` workflow runs `updater.sh` (or manual `workflow_dispatch`).
-2. The script iterates every `*/updater.json`, fetches the latest upstream version, compares it with the tracked version, and writes changes to `updater.json`, `config.yaml`, `build.json`, and `CHANGELOG.md` (with the upstream application's actual release notes).
-3. A PR is created (`peter-evans/create-pull-request`, branch `updater/bump-YYYYMMDD`) and auto-merged via `gh pr merge --squash --admin` once CI passes.
-4. The `onpush_builder.yaml` workflow detects the changed `config.*` files, builds new images, and pushes to GHCR (see [CI Workflows](CI-Workflows)).
+| Stage | Actor | Trigger | What happens |
+| --- | --- | --- | --- |
+| 1 | `addons_updater.yaml` | Daily 03:00 UTC cron or manual dispatch | Runs `updater.sh` |
+| 2 | `updater.sh` | Per `*/updater.json` | Fetches the latest upstream version, compares with the tracked version, writes `updater.json`, `config.yaml`, `build.json`, `CHANGELOG.md` (with the upstream application's actual release notes) |
+| 3 | `peter-evans/create-pull-request` | Detected changes | PR on branch `updater/bump-YYYYMMDD`, auto-merged via `gh pr merge --squash --admin` once CI passes |
+| 4 | `onpush_builder.yaml` | Merged `config.*` changes | Builds new images, pushes to GHCR (see [CI Workflows](CI-Workflows)) |
 
 ## updater.json schema
 
@@ -43,19 +47,19 @@ All fields optional unless marked **required**.
 | `tag_keep_v` | bool | `false` | Keep the `v` prefix from the upstream tag. |
 | `tag_suffix` | string | `""` | Suffix appended to the tag (e.g. `-alpine`, `-s6`); used by the `suffix` strategy. |
 | `major_version` | string | `""` | Pin to a major line (e.g. `"8"` → only `8.x.y`). |
-| `minor_version` | string | `""` | Pin to a major.minor line (e.g. `"3.2"` → only `3.2.x`). **Use this for multi-branch projects** (HAProxy, Valkey): Docker Hub's `last_updated` ordering hops between actively maintained branches otherwise. Note the trade-off: releases outside the pinned line are skipped, so move the pin deliberately when you want to change lines. |
+| `minor_version` | string | `""` | Pin to a major.minor line (e.g. `"3.2"` → only `3.2.x`). **Use this for multi-branch projects** (HAProxy, Valkey): Docker Hub's `last_updated` ordering hops between actively maintained branches otherwise. Note the trade-off: releases outside the pinned line are skipped; moving to a different line is a deliberate `minor_version` change. |
 | `config_extract` | string | `""` | `"semver"` extracts only `MAJOR.MINOR.PATCH` from a compound tag (`10.11.8ubu2404-ls30` → `10.11.8`). |
 | `build_suffix` | string | `""` | Appended to the config version for local rebuilds — see below. |
 
 ### Metadata & changelog
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `upstream_version` | string | Last known upstream version (written by the updater). |
-| `last_update` | string | ISO date of the last update check (written by the updater). |
-| `app_repo` | string | GitHub repo of the **application** the add-on packages — where release notes come from. Required for LSIO-based add-ons (their `upstream_repo` points at the image repo, which has no release notes). |
-| `app_name` | string | Human-readable name for changelog entries. |
-| `changelog_url` | string | Link template for apps without GitHub releases; `{version}` is replaced. |
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `upstream_version` | string | *(written)* | Last known upstream version (written by the updater). |
+| `last_update` | string | *(written)* | ISO date of the last update check (written by the updater). |
+| `app_repo` | string | `upstream_repo` | GitHub repo of the **application** the add-on packages — where release notes come from. Required for LSIO-based add-ons (their `upstream_repo` points at the image repo, which has no release notes). |
+| `app_name` | string | repo name | Human-readable name for changelog entries. |
+| `changelog_url` | string | *(none)* | Link template for apps without GitHub releases; `{version}` is replaced. |
 
 ## Tag strategies
 
@@ -81,9 +85,9 @@ For each `tag_strategy` the updater derives two values from `upstream_version`:
 
 ## Local build versioning (`build_suffix`)
 
-When you make a **local change** (script fix, config tweak) that requires Home Assistant to pull a new image, you need a config version newer than the current one — but you **must not** touch `upstream_version` (the updater compares it against the latest upstream release; overwriting it breaks detection).
+A **local change** (script fix, config tweak) that requires Home Assistant to pull a new image needs a config version newer than the current one — while `upstream_version` stays untouched (the updater compares it against the latest upstream release; overwriting it breaks detection).
 
-Use `build_suffix` in `updater.json`:
+The mechanism is `build_suffix` in `updater.json`:
 
 ```json
 { "build_suffix": ".1", "upstream_version": "1.2.3", ... }
@@ -93,11 +97,11 @@ This produces config version `1.2.3.1` — greater than `1.2.3` (so HAOS pulls t
 
 Rules:
 
-1. Upstream releases: plain 3-part semver, written by the updater.
-2. Local builds: increment the counter (`1.2.3.1` → `1.2.3.2`).
-3. Suffix style like `-r1`/`-r2` is also used (e.g. `semaphore`); keep it consistent per add-on.
-4. Non-semver upstream tags (`RELEASE.2026-04-17T00-00-00Z`) append the suffix directly.
-5. **The updater clears `build_suffix` on the next upstream bump** — your next local change starts again at the first revision.
+- Upstream releases: plain 3-part semver, written by the updater.
+- Local builds: increment the counter (`1.2.3.1` → `1.2.3.2`).
+- Suffix style like `-r1`/`-r2` is also used (e.g. `semaphore`); keep it consistent per add-on.
+- Non-semver upstream tags (`RELEASE.2026-04-17T00-00-00Z`) append the suffix directly.
+- **The updater clears `build_suffix` on the next upstream bump** — the next local change starts again at the first revision.
 
 ### The legacy `-rc{n}` convention
 
@@ -105,22 +109,22 @@ Older documentation suggested manually editing `config.yaml` to `{upstream}-rc{n
 
 ## Files updated per add-on
 
-| File           | Fields changed                    | When                                              |
-| -------------- | --------------------------------- | ------------------------------------------------- |
-| `updater.json` | `upstream_version`, `last_update` | Every version change                              |
-| `config.yaml`  | `version`                         | Every version change                              |
-| `build.json`   | `build_from` tags                 | `lsio-pinned`, `direct`, `suffix` strategies only |
-| `CHANGELOG.md` | New `## version (date)` heading   | Every version change                              |
+| File           | Fields changed                    | When                                              | Notes |
+| -------------- | --------------------------------- | ------------------------------------------------- | --- |
+| `updater.json` | `upstream_version`, `last_update` | Every version change                              | `build_suffix` is cleared |
+| `config.yaml`  | `version`                         | Every version change                              | Clean upstream version |
+| `build.json`   | `build_from` tags                 | `lsio-pinned`, `direct`, `suffix` strategies only | Untouched for `lsio-latest` / `dockerfile` |
+| `CHANGELOG.md` | New `## version (date)` heading   | Every version change                              | Upstream release notes |
 
 ## Tag verification
 
 Before committing an update, the updater verifies the Docker image tag exists on the registry:
 
-| Registry   | Method                                                  |
-| ---------- | ------------------------------------------------------- |
-| Any        | `skopeo inspect docker://<image>:<tag>` (preferred)     |
-| GHCR       | Token-based manifest API (`/v2/<repo>/manifests/<tag>`) |
-| Docker Hub | Tag list API (`/v2/repositories/<repo>/tags/<tag>`)     |
+| Registry   | Preferred                                                | Fallback (no skopeo)                                    | Notes |
+| ---------- | -------------------------------------------------------- | ------------------------------------------------------- | --- |
+| Any        | `skopeo inspect docker://<image>:<tag>`                  | —                                                       | Used whenever skopeo is installed |
+| GHCR       | Manifest API (`/v2/<repo>/manifests/<tag>`)              | Token-authenticated curl                                | All manifest Accept types offered |
+| Docker Hub | Tag list API (`/v2/repositories/<repo>/tags/<tag>`)      | Same API                                                 | `docker.io/` prefix stripped; `library/` added for official images |
 
 If the tag does not exist yet (source released, image not published), the add-on is **skipped** and retried the next day — this prevents build failures from missing base images.
 
@@ -136,41 +140,4 @@ On every version bump the updater writes a `CHANGELOG.md` entry containing the *
 
 ```bash
 GH_TOKEN=$(gh auth token) python3 .github/scripts/backfill_changelog.py [--dry-run] [--only SLUG]
-```
-
-## Troubleshooting
-
-| Symptom                                         | Cause                                        | Fix                                                          |
-| ----------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
-| Add-on not updated despite new upstream release | Docker tag not published yet                 | Will be retried next day; verify the tag on the registry       |
-| Add-on not updated                              | `paused: true` in updater.json               | Set `paused: false`                                            |
-| Add-on not updated                              | Missing `tag_strategy` in updater.json       | Add the required field (see schema above)                      |
-| Version hops between release lines (e.g. 3.4 → 3.2 → 3.5) | Docker Hub `last_updated` ordering across branches | Set `minor_version` to the tracked line |
-| `ls` counter appears to go *down* (e.g. `ls326` → `ls10`) | LinuxServer.io resets the `ls` suffix counter on major base-image switches | Cosmetic — Home Assistant offers the update (string comparison); the image is the current upstream build |
-| `develop-*` version picked up for an LSIO add-on | Pre-2026-09 updater accepted `develop-` tags | Fixed in updater.sh; also filtered: `nightly-`, `-rc/-beta/-alpha/-dev/-pre` |
-| PR not created                                  | No version changes detected                  | Check `upstream_version` matches the latest upstream tag       |
-| PR not created                                  | Workflow ran with `dry_run: true`            | Re-run without dry run                                         |
-| Build not triggered after PR merge              | Commit message contains `[nobuild]`          | Remove `[nobuild]` prefix                                      |
-| Build not triggered after PR merge              | Only non-config files changed                | Builder triggers on `config.*` path changes only               |
-| Add-on users still on old version after your local fix | You forgot the version bump            | Increment `build_suffix` (see Local build versioning)          |
-
-## Manual invocation
-
-Dry run (verbose, no changes pushed):
-
-```bash
-gh workflow run addons_updater.yaml -f dry_run=true -f verbose=true
-```
-
-For real:
-
-```bash
-gh workflow run addons_updater.yaml -f dry_run=false -f verbose=true
-```
-
-Locally (no GitHub Actions required):
-
-```bash
-DRY_RUN=true VERBOSE=true GITHUB_WORKSPACE=. GITHUB_OUTPUT=/dev/null \
-    bash .github/scripts/updater.sh
 ```

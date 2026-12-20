@@ -22,6 +22,18 @@ Every add-on lives in its own folder at the repository root. The canonical file 
 └── CHANGELOG.md         # Version history (Changelog tab; written by CI)
 ```
 
+| File | Role |
+| --- | --- |
+| `config.yaml` | Manifest consumed by the Supervisor |
+| `build.json` | Base image per architecture |
+| `Dockerfile` | 6-section image build |
+| `updater.json` | Auto-update configuration |
+| `translations/en.yaml` | Configuration-tab labels |
+| `icon.png` / `banner.svg` | Store icon (128×128 PNG) / README banner |
+| `apparmor.txt` | Security profile (privileged/device/mount add-ons) |
+| `rootfs/etc/cont-init.d/99-run.sh` | Startup script |
+| `README.md` / `DOCS.md` / `CHANGELOG.md` | Store intro / Documentation tab / version history |
+
 This mirrors the official Home Assistant [file reference](https://developers.home-assistant.io/apps/reference/files/). CI enforces the set: the PR workflow runs the add-on linter and rejects missing files or unparsable manifests.
 
 ## README.md guidance
@@ -61,4 +73,4 @@ Every add-on **must** include an `icon.png`:
 
 ## CHANGELOG.md
 
-Written automatically by CI (see [Updater Pipeline](Updater-Pipeline)); newest version on top. It starts with `<!-- markdownlint-disable -->` because entries mirror upstream release notes verbatim. Do not hand-edit historical entries; run `backfill_changelog.py` if you need to regenerate mechanical entries.
+Written automatically by CI (see [Updater Pipeline](Updater-Pipeline)); newest version on top. It starts with `<!-- markdownlint-disable -->` because entries mirror upstream release notes verbatim. Do not hand-edit historical entries; run `backfill_changelog.py` to regenerate mechanical entries when needed.

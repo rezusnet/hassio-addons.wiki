@@ -6,14 +6,14 @@ Add-ons in this repo share a template system (`.templates/` at the repository ro
 
 `ha_entrypoint.sh` (set as `S6_STAGE2_HOOK` on LSIO images or as `CMD` on non-LSIO ones) behaves differently depending on whether it is PID 1:
 
-- **PID 1** (`init: false` in `config.yaml`): runs every `/etc/cont-init.d/*` script, then starts every `rootfs/etc/services.d/*/run` and `/etc/s6-overlay/s6-rc.d/*/run` in background restart loops (max 5 restarts), then keeps the container alive in a `sleep infinity` loop with a SIGTERM trap.
+- **PID 1** (`init: false` in `config.yaml`): runs every `/etc/cont-init.d/*` script, then starts every `rootfs/etc/services.d/*/run` and `/etc/s6-overlay/s6-rc.d/*/run` in parallel restart loops (max 5 restarts), then keeps the container alive in a `sleep infinity` loop with a SIGTERM trap.
 - **Not PID 1** (`init: true`, i.e. docker-init is PID 1): runs the cont-init scripts and then exits — the container lives only if one of those scripts **execs a foreground process**.
 
 Consequences to design around:
 
-1. **`init: true` is only correct when your `99-run.sh` ends in `exec <daemon>`** (foreground). If you background the daemon and return, the container dies — set `init: false` instead and rely on the keep-alive loop.
-2. **`export` inside a cont-init script does not propagate** to S6 services (each script runs in its own child process). To hand variables to the service, write them where the service reads them (`/run/s6/container_environment/`), or export inside the service `run` file itself.
-3. A failing init script logs an error but does not stop the entrypoint — for fatal bootstrap errors use `bashio::exit.nok` **and** make the service `run` file detect the missing prerequisites. Consider `watchdog: true` in `config.yaml` for web-UI add-ons.
+- **`init: true` is only correct when `99-run.sh` ends in `exec <daemon>`** (foreground). A backgrounded daemon followed by a script return leaves the container without a keep-alive owner — the correct setting is `init: false` in that case.
+- **`export` inside a cont-init script does not propagate** to S6 services (each script runs in its own child process). To hand variables to the service, write them where the service reads them (`/run/s6/container_environment/`), or export inside the service `run` file itself.
+- A failing init script logs an error but does not stop the entrypoint — for fatal bootstrap errors use `bashio::exit.nok` **and** make the service `run` file detect the missing prerequisites. Consider `watchdog: true` in `config.yaml` for web-UI add-ons.
 
 ## 99-run.sh — the standard startup script
 
@@ -68,7 +68,7 @@ The `ARG MODULES="..."` line in the Dockerfile selects which cont-init modules a
 
 Other helpers: `90-dns_set.sh`, `91-universal_graphic_drivers.sh`, `99-custom_script.sh`, and `bashio-standalone.sh` (a bashio shim for images that ship no bashio library — note its `bashio::net.wait_for` argument order differs from real bashio).
 
-> **Supply-chain note:** the modules fetch remaining scripts from `raw.githubusercontent.com/rezusnet/hassio-addons/master` at image-build time. That makes builds track the repository branch (intentional rolling behavior, but mutable). If you need reproducible builds, vendor the scripts into the build context instead — tracked as a repository improvement.
+> **Supply-chain note:** the modules fetch remaining scripts from `raw.githubusercontent.com/rezusnet/hassio-addons/master` at image-build time. That makes builds track the repository branch (intentional rolling behavior, but mutable). For reproducible builds the scripts would need to be vendored into the build context instead — tracked as a repository improvement. See [publishing and build-time trade-offs](Background-Publishing).
 
 ## apparmor.txt
 

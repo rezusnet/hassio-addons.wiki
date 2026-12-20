@@ -146,6 +146,7 @@ GH_TOKEN=$(gh auth token) python3 .github/scripts/backfill_changelog.py [--dry-r
 | Add-on not updated                              | `paused: true` in updater.json               | Set `paused: false`                                            |
 | Add-on not updated                              | Missing `tag_strategy` in updater.json       | Add the required field (see schema above)                      |
 | Version hops between release lines (e.g. 3.4 → 3.2 → 3.5) | Docker Hub `last_updated` ordering across branches | Set `minor_version` to the tracked line |
+| `ls` counter appears to go *down* (e.g. `ls326` → `ls10`) | LinuxServer.io resets the `ls` suffix counter on major base-image switches | Cosmetic — Home Assistant offers the update (string comparison); the image is the current upstream build |
 | `develop-*` version picked up for an LSIO add-on | Pre-2026-09 updater accepted `develop-` tags | Fixed in updater.sh; also filtered: `nightly-`, `-rc/-beta/-alpha/-dev/-pre` |
 | PR not created                                  | No version changes detected                  | Check `upstream_version` matches the latest upstream tag       |
 | PR not created                                  | Workflow ran with `dry_run: true`            | Re-run without dry run                                         |

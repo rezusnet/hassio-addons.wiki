@@ -11,7 +11,7 @@ Decision rule: **never build from source when a maintained upstream image exists
 | Upstream provides | Pattern | Examples | Update strategy |
 | --- | --- | --- | --- |
 | A [LinuxServer.io](https://docs.linuxserver.io/images/) image | LSIO wrap (S6 + template modules) | sonarr, jellyfin, qbittorrent | `lsio-latest` or `lsio-pinned` |
-| Official **multi-arch** Docker images | direct wrap | audiobookshelf, openbao | `direct` |
+| Official **multi-arch** Docker images | direct wrap | audiobookshelf, openbao, bookorbit | `direct` |
 | Official image with **variant-suffix** tags | suffixed wrap | valkey (`-alpine`), filebrowser (`-s6`) | `suffix` |
 | Release **binaries only** (no image) | build in Dockerfile | opencode | `dockerfile` |
 

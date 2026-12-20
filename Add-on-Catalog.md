@@ -6,6 +6,7 @@ This page lists every add-on in the [rezusnet/hassio-addons](https://github.com/
 | --- | --- | --- | --- |
 | [Audiobookshelf](https://github.com/rezusnet/hassio-addons/tree/master/audiobookshelf) | Self-hosted audiobook and podcast server; supports audio formats, ebooks and library scanning | — | aarch64, amd64 |
 | [Bazarr](https://github.com/rezusnet/hassio-addons/tree/master/bazarr) | Subtitle manager for Sonarr and Radarr | Yes | aarch64, amd64 |
+| [BookOrbit](https://github.com/rezusnet/hassio-addons/tree/master/bookorbit) | Self-hosted library management and reading platform (ebooks, PDFs, comics, audiobooks); needs an external PostgreSQL with pgvector | — | aarch64, amd64 |
 | [Bookshelf](https://github.com/rezusnet/hassio-addons/tree/master/bookshelf) | Book manager and automation for Usenet and BitTorrent (Readarr fork with rreading-glasses metadata) | Yes | aarch64, amd64 |
 | [Fail2ban](https://github.com/rezusnet/hassio-addons/tree/master/fail2ban) | Intrusion prevention framework monitoring log files and banning malicious IPs | — | aarch64, amd64 |
 | [Filebrowser](https://github.com/rezusnet/hassio-addons/tree/master/filebrowser) | Web-based file manager for browsing, uploading, editing and sharing files | Yes | aarch64, amd64 |

@@ -65,12 +65,29 @@ Avoid README feature lists that only describe the HA wrapper, and never duplicat
 
 Every add-on **must** include an `icon.png`:
 
-- valid PNG, **128×128** pixels
-- sourced from the upstream project's official assets (e.g. `Logo/128.png` for \*arr apps)
-- committed next to `config.yaml` and referenced as `icon: icon.png`
-
-`icon.svg` is not rendered by the Supervisor — rasterize to PNG.
+- the **native project artwork**, sourced from an authoritative upstream asset: the project's official site/press asset, the icon the upstream application itself serves (favicon/app icon), or a file from the upstream repository (e.g. `Logo/128.png` for \*arr apps). Never a placeholder, a redraw or a lookalike — when a running instance is available, verify provenance (e.g. pixel-compare against the icon it serves).
+- **PNG format** — `icon.svg` is not rendered by the Home Assistant frontend, so it does not show in the store/app pages; rasterize to PNG.
+- square, **128×128 minimum** (the fleet ships 128, 256 and 512; 256×256 RGBA is the preferred size for new icons).
+- committed next to `config.yaml` and referenced as `icon: icon.png`.
 
 ## CHANGELOG.md
 
-Written automatically by CI (see [Updater Pipeline](Updater-Pipeline)); newest version on top. It starts with `<!-- markdownlint-disable -->` because entries mirror upstream release notes verbatim. Do not hand-edit historical entries; run `backfill_changelog.py` to regenerate mechanical entries when needed.
+Newest version on top. Every release entry — **including the initial release of a new add-on** — embeds the **upstream application's actual release notes verbatim** (highlights, breaking changes, fixes, security notes, links), never a summary-with-link. The updater writes these on bumps (see [Updater Pipeline](Updater-Pipeline)); initial releases and **paused-updater add-ons** (e.g. authentik) embed the notes manually in the same format.
+
+House format for an entry:
+
+```markdown
+## <version> (<date>)
+
+Updated to upstream <APP> **<version>**:
+
+<upstream release notes, verbatim — headings kept, links preserved>
+
+[Full release notes](<upstream link>)
+
+### Add-on packaging
+
+<add-on-specific changes only, as a separate section>
+```
+
+The file starts with `<!-- markdownlint-disable -->` because entries mirror upstream notes verbatim; prettier skips it via `.prettierignore`. Do not hand-edit historical entries; run `backfill_changelog.py` to regenerate mechanical entries when needed.

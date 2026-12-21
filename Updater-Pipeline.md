@@ -136,6 +136,8 @@ On every version bump the updater writes a `CHANGELOG.md` entry containing the *
 * LSIO image rebuild only (`-lsNNN` bump, same app version) — one-line "rebuild, no application changes" entry.
 * No release notes available — mechanical line plus an *Upstream release notes* link (e.g. HAProxy, which announces on the mailing list).
 
+**Initial releases and paused add-ons** are not covered by the updater (it only handles bumps): the initial release entry of a new add-on, and every bump of a `paused` add-on (e.g. authentik, pinned for version lockstep), embed the upstream notes manually in the same format — see [Add-on Structure](Add-on-Structure).
+
 `CHANGELOG.md` files start with `<!-- markdownlint-disable -->`: entries mirror upstream notes verbatim, so markdown style rules are intentionally disabled (prettier skips them too via `.prettierignore`). `.github/scripts/release_notes.py` implements the lookup; `.github/scripts/backfill_changelog.py` is an idempotent one-shot that rewrites historical mechanical entries:
 
 ```bash

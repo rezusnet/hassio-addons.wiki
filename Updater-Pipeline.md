@@ -93,6 +93,8 @@ The mechanism is `build_suffix` in `updater.json`:
 { "build_suffix": ".1", "upstream_version": "1.2.3", ... }
 ```
 
+For `dockerfile`-strategy add-ons the Dockerfile derives the upstream download from `BUILD_VERSION`, which carries the suffix — the Dockerfile must strip it (opencode: `2.6.6.1` → release tag `v2.6.6`).
+
 This produces config version `1.2.3.1` — greater than `1.2.3` (so HAOS pulls the image) and no conflict when upstream `1.2.4` releases (the updater still sees `1.2.4 > 1.2.3` and overwrites the suffix).
 
 Rules:

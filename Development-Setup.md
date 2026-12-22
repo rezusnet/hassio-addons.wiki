@@ -123,10 +123,15 @@ Guarantees you get: daily upstream check → tag-verified before commit → PR w
 ## 9. Lint, PR, merge, verify
 
 ```bash
-shellcheck <script>.sh                       # all bash
-shfmt -i 4 -ci -bn -sr -d <script>.sh        # formatting
-npx prettier@3 --check <changed files>       # yaml/json/md
+python3 scripts/lint.py                          # every add-on rule (manifest, translations, icon, changelog, Dockerfile, build/updater, AppArmor)
+python3 scripts/lint.py --changed origin/master  # only touched add-ons, plus the version-bump / changelog-entry rule
+python3 -m pytest -q                             # repository tooling tests (scripts/, tests/)
+shellcheck <script>.sh                           # all bash
+shfmt -i 4 -ci -bn -sr -d <script>.sh            # shell formatting
+npx prettier@3 --check <changed files>           # yaml/json/md
 ```
+
+The lint command is the same rules CI runs — a green `scripts/lint.py` plus the unit tests is the local pre-flight before pushing.
 
 Push → CI lints + test-builds the image → merge → builder publishes `ghcr.io/rezusnet/<slug>-{arch}` (amd64 + aarch64) and appends the CHANGELOG entry → install from the store and verify: starts, UI reachable, options work, health check green.
 

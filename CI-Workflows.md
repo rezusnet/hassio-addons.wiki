@@ -4,9 +4,9 @@ All CI lives in `.github/workflows/`. Builds run on the repository's self-hosted
 
 | Workflow | Trigger | Purpose |
 | --- | --- | --- |
-| `onpush_builder.yaml` | push to `master` touching `**/config.*`, plus `workflow_call`/`workflow_dispatch` | Detects changed add-ons → sanitizes (CRLF→LF, chmod) → manifest lint → builds multi-arch images (`docker buildx`, amd64 + arm64) → pushes to GHCR → integration tests → appends a CHANGELOG entry (`[nobuild]` commits) → reverts on failure. `[nobuild]` in the commit message skips builds. |
-| `onpr_check-pr.yaml` | pull requests to `master` | Enforces changelog changes, runs the add-on linter, and test-builds images on the self-hosted runner (native architecture, no push). |
-| `lint.yml` | push/PR/schedule | Super-Linter (`shellcheck`, `hadolint`, `markdownlint`, `gitleaks`) on changed files, plus a dedicated shfmt job; weekly autofix PRs for formatting. |
+| `onpush_builder.yaml` | push to `master`, plus `workflow_call`/`workflow_dispatch` | Detects changed add-ons (`scripts/addon.py --changed`) → sanitizes (CRLF→LF, chmod) → builds multi-arch images (`docker buildx`, amd64 + arm64) → pushes to GHCR → integration tests → appends a CHANGELOG entry (`[nobuild]` commits) → reverts on failure. `[nobuild]` in the commit message skips builds. |
+| `onpr_check-pr.yaml` | pull requests to `master` | Runs repo lint (`scripts/lint.py --changed origin/master` — manifest, translations, icon, changelog, Dockerfile template references, build/updater metadata, AppArmor, version-bump + changelog rule) and test-builds images on the self-hosted runner (native architecture, no push). |
+| `lint.yml` | push/PR/schedule | Super-Linter (`shellcheck`, `hadolint`, `markdownlint`, `gitleaks`, python tools) on changed files, the repository tooling tests (`pytest`), plus a dedicated shfmt job; weekly autofix PRs for formatting. |
 | `addons_updater.yaml` | daily 03:00 UTC cron / manual | Runs the [Updater Pipeline](Updater-Pipeline): bumps versions, opens an auto-merged PR. |
 | `codeql.yml` | push/PR/schedule | CodeQL on GitHub Actions workflows. |
 | `scorecard.yml` | push/schedule | OpenSSF Scorecard security posture. |
@@ -18,4 +18,4 @@ All CI lives in `.github/workflows/`. Builds run on the repository's self-hosted
 
 - The builder copies the shared `.templates/` scripts into each add-on's build context before `docker buildx build` — see [Startup Scripts and Templates](Startup-Scripts-and-Templates).
 - The build job pushes images to GHCR and the integration-test job then boots the freshly built images; `revert-on-failure` restores `master` if a stage fails.
-- **Changed-add-on detection is driven by `config.*` paths** — changing only a `Dockerfile`, `rootfs/` file, or `build.json` alone will not trigger the builder; pair such changes with a `config.yaml` version bump (see [Updater Pipeline](Updater-Pipeline), "Local build versioning").
+- **Changed-add-on detection is driven by build-affecting files** (`config.*`, `Dockerfile*`, `build.*`, `rootfs/**`, `apparmor.txt`) via `scripts/addon.py --changed`; docs/translations-only edits do not trigger builds. A build-affecting change still needs a `config.yaml` version bump and a `CHANGELOG.md` entry — repo lint enforces both.

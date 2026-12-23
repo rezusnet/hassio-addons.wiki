@@ -118,6 +118,10 @@ Older documentation suggested manually editing `config.yaml` to `{upstream}-rc{n
 | `build.json`   | `build_from` tags                 | `lsio-pinned`, `direct`, `suffix` strategies only | Untouched for `lsio-latest` / `dockerfile` |
 | `CHANGELOG.md` | New `## version (date)` heading   | Every version change                              | Upstream release notes |
 
+## Tag acceptance and version derivation
+
+The rules that decide whether an upstream tag is an acceptable release (pre-release filters, `develop-`/`nightly` exclusion, `major_version`/`minor_version` pins, Docker Hub tag filters, slash-prefixed tag normalisation) and how a tag becomes `config.yaml` / image-tag versions (`config_extract: semver`, `tag_keep_v`, `build_suffix`) live in **`.github/scripts/tag_policy.py`**. `updater.sh` owns only the I/O — API calls, registry verification and file writes — and calls the module's `filter` / `derive` commands; `release_notes.py` imports its `app_version`.
+
 ## Tag verification
 
 Before committing an update, the updater verifies the Docker image tag exists on the registry:

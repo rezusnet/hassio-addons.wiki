@@ -71,7 +71,7 @@ Every `schema` key needs an `options` default, a `DOCS.md` Configuration row, an
 
 ## 6. Build
 
-Follow the 6-section Dockerfile ([Dockerfile Pattern](Dockerfile-Pattern)): `FROM ${BUILD_FROM}` via build.json → LSIO patches → modules → entrypoint → labels → **mandatory healthcheck** matching the app's real port. Pin every base image; never floating tags.
+Follow the 6-section Dockerfile ([Dockerfile Pattern](Dockerfile-Pattern)): `FROM ${BUILD_FROM}` via build.json → LSIO patches → modules → entrypoint → labels → **mandatory healthcheck** matching the app's real port. Pin every base image; never floating tags. Local build: `docker buildx build --build-context templates=.templates -f <addon>/Dockerfile <addon>` (the shared `.templates/` scripts arrive via the `templates` build context).
 
 ## 7. Feature picker
 

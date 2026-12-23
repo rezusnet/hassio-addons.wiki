@@ -1,6 +1,6 @@
 # Startup Scripts and Templates
 
-Add-ons in this repo share a template system (`.templates/` at the repository root). The builder copies the needed scripts into the build context and the Dockerfile installs them; at image build time `ha_automodules.sh` / `ha_autoapps.sh` install the configured init modules and packages.
+Add-ons in this repo share a template system (`.templates/` at the repository root). The CI workflows pass `.templates/` as a named build context (`templates`) and the Dockerfile installs the scripts with `COPY --from=templates <script>`; at image build time `ha_automodules.sh` / `ha_autoapps.sh` install the configured init modules and packages.
 
 ## ha_entrypoint.sh — the PID-1 model
 

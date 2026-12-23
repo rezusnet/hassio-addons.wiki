@@ -115,7 +115,7 @@ Section contract:
 | 3 — Install apps | `rootfs/` copy + shared template modules | Module list selected via `ARG MODULES` ([Startup Scripts and Templates](Startup-Scripts-and-Templates)) |
 | 4 — Entrypoint | `ha_entrypoint.sh` as S6 stage-2 hook | `chmod 755` — a world-writable stage-2 hook is a lint smell |
 | 5 — Labels | `io.hass.*` metadata + OCI labels | `io.hass.type=addon` (official examples use `app`; both accepted) |
-| 6 — Healthcheck | `HEALTH_PORT`/`HEALTH_URL` probe | Must match the app's real listen address; `--interval=30s` |
+| 6 — Healthcheck | `HEALTH_PORT`/`HEALTH_URL` probe | Must match the app's real listen address; `--interval=30s`. CI's container harness probes the same `HEALTH_PORT`/`HEALTH_URL` values |
 
 The CI lint gate (hadolint) runs on every Dockerfile; see [Development Setup](Development-Setup).
 

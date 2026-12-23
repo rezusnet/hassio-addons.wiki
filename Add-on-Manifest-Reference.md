@@ -7,14 +7,14 @@
 | Field            | Value                                           | Notes                                               |
 | ---------------- | ----------------------------------------------- | --------------------------------------------------- |
 | `arch`           | `[aarch64, amd64]`                              | LSIO supports both                                  |
-| `homeassistant`  | `2024.1.0` (or newer)                           | Minimum supported Home Assistant version            |
+| `homeassistant`  | `2026.7.0`                                      | Minimum supported Home Assistant version. `2026.7.0` is the floor for the app-based mapping types (`app_config` / `all_app_configs` / `local_apps` need Supervisor 2026.07) |
 | `init`           | `false` when `ha_entrypoint.sh` is the PID-1 keep-alive loop; `true` only when the startup script `exec`s a foreground process (docker-init then reaps/forwards signals) | Match the actual process model — see [Startup Scripts and Templates](Startup-Scripts-and-Templates) |
 | `host_network`   | `true`                                          | For apps needing LAN discovery/raw sockets. **Disables the `ports`/`ports_description` blocks** — all ports sit directly on the host and cannot be remapped in the UI; document the fixed ports in DOCS.md |
 | `ingress`        | `true`                                          | Web UI apps get a sidebar entry                     |
 | `ingress_port`   | actual listen port                              | Must match the internal web port; never `0`         |
 | `ingress_stream` | `true` only when a proxy layer needs TCP streaming | Omit when the app handles ingress directly      |
 | `image`          | `ghcr.io/rezusnet/<name>-{arch}`                | GHCR image path (`{arch}` placeholder)              |
-| `map`            | `[addon_config:rw, media:rw, share:rw, ssl]`    | Standard HA folder mappings; without `:rw` a mapping is read-only. Use valid types only — unknown types are silently ignored by the Supervisor |
+| `map`            | `[app_config:rw, media:rw, share:rw, ssl]`      | Standard HA folder mappings; without `:rw` a mapping is read-only. Current types: `app_config`, `all_app_configs`, `local_apps`, `homeassistant_config`, `media`, `share`, `ssl`, `backup`, `data`. Unknown types are silently ignored by the Supervisor |
 | `panel_icon`     | `mdi:<icon-name>`                               | Top-level key for the sidebar icon (ingress add-ons) |
 | `panel_admin`    | `true`                                          | Top-level key: restrict the panel to admin users    |
 | `privileged`     | `[SYS_ADMIN, DAC_READ_SEARCH]`                  | Only the capabilities actually used; mount features need SYS_ADMIN + DAC_READ_SEARCH **and** a matching `apparmor.txt` |
@@ -34,7 +34,7 @@ The manifest, scripts, and docs must agree:
 
 ## Legacy map type note
 
-`addon_config`, `all_addon_configs` and `addons` are the legacy names for `app_config`, `all_app_configs` and `local_apps` (deprecated in Supervisor 2026.07 — the Supervisor logs a warning but still accepts them). This repo keeps the legacy names for now so users on older Supervisors keep working; new add-ons may use the new names.
+`addon_config`, `all_addon_configs` and `addons` are the legacy names for `app_config`, `all_app_configs` and `local_apps` (deprecated in Supervisor 2026.07 — the Supervisor logs a warning but still accepts them). **This repo has migrated every add-on to the app-based names and pins `homeassistant: 2026.7.0`**, so repo lint rejects the legacy names; do not mix legacy and new names.
 
 ## Versioning specifics
 

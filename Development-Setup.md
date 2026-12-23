@@ -56,14 +56,14 @@ slug: <addon-name>
 description: >
   One paragraph: what the app does + what it packages.
 arch: [aarch64, amd64]
-homeassistant: 2024.1.0
+homeassistant: 2026.7.0
 image: ghcr.io/rezusnet/<slug>-{arch}
 init: false                        # true ONLY if 99-run.sh execs a foreground daemon
 ingress: true                      # web-UI apps; + ingress_port (real port, never 0)
 panel_icon: mdi:<name>
 panel_admin: true
 watchdog: true                     # web-UI apps
-map: [addon_config:rw, share:rw]   # valid types only; no :rw = read-only
+map: [app_config:rw, share:rw]     # app_* names; no :rw = read-only
 options: {} / schema: {}           # every option in BOTH, documented in DOCS.md
 ```
 
@@ -82,7 +82,7 @@ Follow the 6-section Dockerfile ([Dockerfile Pattern](Dockerfile-Pattern)): `FRO
 | LAN discovery / raw sockets | `host_network: true` + justify in DOCS.md |
 | User options | `options` + `schema` + DOCS.md table + translations labels |
 | Secrets | schema type `password` |
-| Data on disk | `data_location` option + `map: share:rw` (or `addon_config:rw` → `/config`) |
+| Data on disk | `data_location` option + `map: share:rw` (or `app_config:rw` → `/config`) |
 | Mount local disks / SMB | modules `00-local_mounts.sh`/`00-smb_mounts.sh` + `privileged: [SYS_ADMIN, DAC_READ_SEARCH]` + `apparmor.txt` (profile name = slug) + `devices` |
 | Custom env vars | `env_vars` option, applied with the TSV pattern ([Startup Scripts](Startup-Scripts-and-Templates)) |
 | GPU / media devices | `devices: [/dev/dri, …]` + `udev: true` + `video: true` |

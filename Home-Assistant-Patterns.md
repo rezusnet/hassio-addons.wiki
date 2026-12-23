@@ -42,10 +42,10 @@ network:
 ## `config.yaml` patterns worth calling out
 
 - `image:` set to the registry image; `version:` is the image tag (semver-ish, 3-part, or 4-part with a local `build_suffix` — see [Updater Pipeline](Updater-Pipeline)).
-- `homeassistant:` pins the minimum supported Home Assistant version.
+- `homeassistant:` pins the minimum supported Home Assistant version — `2026.7.0` for the app-based `map` types (`app_config`, `all_app_configs`, `local_apps` need Supervisor 2026.07).
 - `host_network: true` **disables** the `ports`/`ports_description` blocks — never document port remapping for host-network add-ons; all ports are directly on the host.
 - `ingress: true` + `ingress_port:` (the real internal port, never `0`); `ingress_stream` only when a proxy layer needs TCP streaming.
-- `map:` uses valid mapping types (`addon_config`, `all_addon_configs`, `homeassistant_config`, `media`, `share`, `ssl`, `backup`, …). Invalid entries are **silently dropped** by the Supervisor — a typo'd mapping is a no-op.
+- `map:` uses the current mapping types (`app_config`, `all_app_configs`, `local_apps`, `homeassistant_config`, `media`, `share`, `ssl`, `backup`, …) — never the legacy `addon_config` / `all_addon_configs` / `addons` names. Invalid entries are **silently dropped** by the Supervisor — a typo'd mapping is a no-op.
 - Privileges are minimal and justified in `DOCS.md`: prefer `devices` over `full_access`; `privileged` lists only the capabilities actually used (mount workflows need `SYS_ADMIN` + `DAC_READ_SEARCH` and a matching `apparmor.txt`).
 - `watchdog: true` for web-UI add-ons so the Supervisor restarts a hung service.
 

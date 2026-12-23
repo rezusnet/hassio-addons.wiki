@@ -14,7 +14,7 @@ Every fix below assumes those are readable on demand.
 | Symptom | Where to look |
 | --- | --- |
 | Add-on exits seconds after "Everything started" | `init: true` with a backgrounded daemon and no PID-1 keep-alive — set `init: false`, or `exec` the daemon in foreground from `99-run.sh` (see [Startup Scripts and Templates](Startup-Scripts-and-Templates)) |
-| `env_vars` crash (`Cannot index array with string`, exit 5) | Word-splitting the JSON list in a `for` loop — use the TSV pattern from [Startup Scripts and Templates](Startup-Scripts-and-Templates) |
+| `env_vars` crash (`Cannot index array with string`, exit 5) | Word-splitting the JSON list in a `for` loop — call `ha::env_vars` from the runtime module ([Startup Scripts and Templates](Startup-Scripts-and-Templates)) |
 | Environment variables not visible in the service | `export` inside a cont-init script doesn't cross processes — write to `/run/s6/container_environment/` or export in the service `run` file |
 | Configuration tab shows raw keys like `data_location` instead of labels | The add-on has no `translations/en.yaml` yet — translations ship with the current pattern; check for an update |
 | Documentation tab content looks thin | Full per-add-on docs live in each add-on's `DOCS.md` (the Documentation tab); repository-wide guides are on this wiki |

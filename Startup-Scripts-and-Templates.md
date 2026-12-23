@@ -36,22 +36,21 @@ mkdir -p "${LOCATION}/data"
 bashio::log.info "Data location: ${LOCATION}"
 ```
 
-### Applying `env_vars` correctly
+### The runtime module: `ha_common.sh`
 
-The shared `env_vars` option (list of `{name, value}`) is applied with the TSV pattern — do **not** word-split the whole JSON list into a `for` loop (bashio/`bashio-standalone` return pretty-printed JSON, so each token like `{` or `"name":` gets fed to `jq` and under `set -e` the script aborts):
+`ha_common.sh` (installed at `/usr/local/lib/ha_common.sh`) is the add-on's Home Assistant runtime integration — one module instead of per-script copies. `ha_entrypoint.sh` sources it, runs `ha::export_options` before cont-init, and loads `/run/ha.env` for every cont-init script and restarted service; each `99-run.sh` sources it too (`# shellcheck source=/dev/null` above the `.` line) and calls the helpers it needs:
 
-```bash
-if bashio::config.has_value 'env_vars'; then
-    bashio::log.info "Setting custom environment variables"
-    while IFS=$'\t' read -r VAR_NAME VAR_VALUE; do
-        [ -z "${VAR_NAME}" ] && continue
-        export "${VAR_NAME}=${VAR_VALUE}"
-        bashio::log.info "Set env var: ${VAR_NAME}"
-    done < <(jq -r '(.env_vars // []) | .[] | [(.name // ""), (.value // "")] | @tsv' /data/options.json)
-fi
-```
+| Helper | Purpose |
+| --- | --- |
+| `ha::export_options` | Export scalar manifest options and `env_vars` entries as environment variables (with `!secret` resolution), publish them to the s6 container environment, `/.env`, `/etc/environment` and `/run/ha.env`, and set `/etc/localtime` from `TZ`. No-op outside Supervisor-managed execution |
+| `ha::apply_tz` | Export the `TZ` option and point `/etc/localtime` at it |
+| `ha::env_vars` | Apply the `env_vars` option list with the TSV pattern (never word-split the pretty-printed JSON) |
+| `ha::secret ENV OPTION [--length N] [--min N] [--file PATH]` | Resolve a secret: option value > persisted file > generated and persisted (600). Exports `ENV` |
+| `ha::require OPTION "message"` | Abort startup when a required option is unset |
+| `ha::option ENV OPTION [--bool1]` | Export one option under a chosen environment variable name (`--bool1` maps booleans to `1`/`0`) |
+| `ha::load_env` | Source `/run/ha.env` (used by `ha_entrypoint.sh`) |
 
-(Reference implementations: `openbao`, `audiobookshelf`, `lightrag`, `opencode`, `rreading-glasses`.)
+`99-run.sh` should contain only app-specific logic: no `env_vars` loops, no TZ blocks, no secret-generation functions.
 
 ## Template modules
 
@@ -61,12 +60,11 @@ The `ARG MODULES="..."` line in the Dockerfile selects which cont-init modules a
 | --- | --- |
 | `00-banner.sh` | Prints the add-on banner at startup |
 | `01-custom_script.sh` | Runs user scripts from the add-on config folder |
-| `00-global_var.sh` | Converts every add-on option (incl. `env_vars`) into environment variables, writes `/run/s6/container_environment`, `/..env`, injects exports into scripts |
 | `00-local_mounts.sh` | Mounts `localdisks` (block devices; needs SYS_ADMIN/DAC_READ_SEARCH + AppArmor + devices) |
 | `00-smb_mounts.sh` | Mounts `networkdisks` via CIFS (same capability requirements) |
 | `00-smb_mounts.sh` / `00-local_mounts.sh` requirements | `privileged: [SYS_ADMIN, DAC_READ_SEARCH]`, matching `apparmor.txt` with `mount` rights, and the device nodes in `config.yaml` |
 
-Other helpers: `90-dns_set.sh`, `91-universal_graphic_drivers.sh`, `99-custom_script.sh`, and `bashio-standalone.sh` (a bashio shim for images that ship no bashio library — note its `bashio::net.wait_for` argument order differs from real bashio).
+Other helpers: `ha_common.sh` (runtime module, installed by the Dockerfile rather than a module), `90-dns_set.sh`, `91-universal_graphic_drivers.sh`, `99-custom_script.sh`, and `bashio-standalone.sh` (a bashio shim for images that ship no bashio library — note its `bashio::net.wait_for` argument order differs from real bashio).
 
 > **Supply-chain note:** the modules fetch remaining scripts from `raw.githubusercontent.com/rezusnet/hassio-addons/master` at image-build time. That makes builds track the repository branch (intentional rolling behavior, but mutable). For reproducible builds the scripts would need to be vendored into the build context instead — tracked as a repository improvement. See [publishing and build-time trade-offs](Background-Publishing).
 

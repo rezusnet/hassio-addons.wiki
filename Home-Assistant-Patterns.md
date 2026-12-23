@@ -63,7 +63,7 @@ Since Home Assistant 2026.12, ingress requests carry `X-Forwarded-Prefix` (same 
 - **Bashio** for option parsing, logging and Supervisor API calls in startup scripts (bundled via `bashio-standalone.sh` on LSIO images).
 - **S6 services** run the long-lived process from `rootfs/etc/services.d/<name>/run` (or the LSIO service), so the S6 restart loop applies; do **not** `exec` the daemon from a `cont-init.d` script.
 - **No `X-Ingress-Path`/absolute-URL coupling** in web servers (see above).
-- Environment variables from options are applied by the shared template modules — see [Startup Scripts and Templates](Startup-Scripts-and-Templates).
+- Runtime HA integration (option/env export, `env_vars`, `TZ`, secrets, required options) lives in the shared runtime module `ha_common.sh` — see [Startup Scripts and Templates](Startup-Scripts-and-Templates).
 
 ## Presentation patterns
 
